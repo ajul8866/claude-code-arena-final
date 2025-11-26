@@ -1,0 +1,259 @@
+{
+  "dashboard": {
+    "title": "Claude Code Arena Quality Dashboard",
+    "description": "Real-time quality metrics and gate status",
+    "version": "1.0.0",
+    "refresh_interval": 300,
+    "timezone": "UTC"
+  },
+  "layout": {
+    "type": "grid",
+    "columns": 3,
+    "rows": 4,
+    "widgets": [
+      {
+        "id": "overall_quality_score",
+        "title": "Overall Quality Score",
+        "type": "gauge",
+        "position": { "x": 0, "y": 0, "w": 1, "h": 1 },
+        "metric": "overall_quality_score",
+        "min": 0,
+        "max": 100,
+        "thresholds": [
+          { "value": 70, "color": "#dc3545" },
+          { "value": 85, "color": "#ffc107" },
+          { "value": 95, "color": "#28a745" }
+        ]
+      },
+      {
+        "id": "coverage_gauge",
+        "title": "Code Coverage",
+        "type": "gauge",
+        "position": { "x": 1, "y": 0, "w": 1, "h": 1 },
+        "metric": "coverage_percentage",
+        "min": 0,
+        "max": 100,
+        "threshold": 90
+      },
+      {
+        "id": "test_success_rate",
+        "title": "Test Success Rate",
+        "type": "gauge",
+        "position": { "x": 2, "y": 0, "w": 1, "h": 1 },
+        "metric": "test_success_rate",
+        "min": 0,
+        "max": 100,
+        "threshold": 95
+      },
+      {
+        "id": "quality_gate_status",
+        "title": "Quality Gate Status",
+        "type": "status_panel",
+        "position": { "x": 0, "y": 1, "w": 3, "h": 1 },
+        "gates": [
+          "coverage",
+          "security_scan",
+          "complexity",
+          "duplication",
+          "linting",
+          "performance"
+        ]
+      },
+      {
+        "id": "security_metrics",
+        "title": "Security Metrics",
+        "type": "bar_chart",
+        "position": { "x": 0, "y": 2, "w": 1, "h": 1 },
+        "metrics": [
+          "security_high_issues",
+          "security_medium_issues",
+          "security_low_issues"
+        ]
+      },
+      {
+        "id": "complexity_trend",
+        "title": "Complexity Trend (30 days)",
+        "type": "line_chart",
+        "position": { "x": 1, "y": 2, "w": 1, "h": 1 },
+        "metric": "average_complexity",
+        "time_period": 30
+      },
+      {
+        "id": "duplication_chart",
+        "title": "Code Duplication",
+        "type": "pie_chart",
+        "position": { "x": 2, "y": 2, "w": 1, "h": 1 },
+        "metrics": [
+          "duplicated_lines",
+          "unique_lines"
+        ]
+      },
+      {
+        "id": "recent_builds",
+        "title": "Recent Builds",
+        "type": "table",
+        "position": { "x": 0, "y": 3, "w": 2, "h": 1 },
+        "columns": [
+          "timestamp",
+          "branch",
+          "commit_hash",
+          "quality_score",
+          "status"
+        ],
+        "limit": 10
+      },
+      {
+        "id": "quality_recommendations",
+        "title": "Recommendations",
+        "type": "alert_panel",
+        "position": { "x": 2, "y": 3, "w": 1, "h": 1 },
+        "categories": [
+          "high_priority",
+          "medium_priority",
+          "low_priority"
+        ]
+      }
+    ]
+  },
+  "data_sources": [
+    {
+      "name": "quality_reports",
+      "type": "json_files",
+      "path": "quality-reports/",
+      "pattern": "quality-report-*.json"
+    },
+    {
+      "name": "test_results",
+      "type": "junit_xml",
+      "path": "test-results/"
+    },
+    {
+      "name": "coverage_data",
+      "type": "coverage_xml",
+      "path": "coverage.xml"
+    },
+    {
+      "name": "security_scans",
+      "type": "bandit_json",
+      "path": "bandit-report.json"
+    }
+  ],
+  "metrics": {
+    "overall_quality_score": {
+      "calculation": "weighted_average",
+      "weights": {
+        "coverage": 0.25,
+        "security": 0.25,
+        "tests": 0.20,
+        "complexity": 0.15,
+        "duplication": 0.10,
+        "linting": 0.05
+      }
+    },
+    "coverage_percentage": {
+      "source": "coverage_data",
+      "field": "line_rate",
+      "multiplier": 100
+    },
+    "test_success_rate": {
+      "source": "test_results",
+      "calculation": "(tests - failures - errors) / tests * 100"
+    },
+    "security_score": {
+      "source": "security_scans",
+      "calculation": "max(0, 100 - (high_issues * 20) - (medium_issues * 10))"
+    },
+    "average_complexity": {
+      "source": "quality_reports",
+      "field": "complexity.average_complexity"
+    },
+    "duplication_percentage": {
+      "source": "quality_reports",
+      "field": "duplication.duplication_percentage"
+    }
+  },
+  "alerts": {
+    "enabled": true,
+    "rules": [
+      {
+        "name": "low_coverage",
+        "condition": "coverage_percentage < 90",
+        "severity": "high",
+        "message": "Code coverage dropped below 90%"
+      },
+      {
+        "name": "test_failures",
+        "condition": "test_success_rate < 95",
+        "severity": "high",
+        "message": "Test success rate below 95%"
+      },
+      {
+        "name": "security_issues",
+        "condition": "security_high_issues > 0",
+        "severity": "critical",
+        "message": "High severity security issues detected"
+      },
+      {
+        "name": "complexity_spike",
+        "condition": "average_complexity > 10",
+        "severity": "medium",
+        "message": "Code complexity exceeds threshold"
+      }
+    ]
+  },
+  "export": {
+    "formats": ["json", "csv", "pdf"],
+    "scheduled_exports": [
+      {
+        "name": "daily_report",
+        "schedule": "0 8 * * *",
+        "format": "pdf",
+        "recipients": ["team@company.com"]
+      },
+      {
+        "name": "weekly_summary",
+        "schedule": "0 9 * * 1",
+        "format": "csv",
+        "recipients": ["management@company.com"]
+      }
+    ]
+  },
+  "api": {
+    "enabled": true,
+    "authentication": "oauth2",
+    "rate_limiting": {
+      "requests_per_minute": 100,
+      "burst": 200
+    },
+    "endpoints": [
+      {
+        "path": "/api/metrics/current",
+        "method": "GET",
+        "description": "Get current quality metrics"
+      },
+      {
+        "path": "/api/metrics/trends",
+        "method": "GET",
+        "description": "Get quality metrics trends"
+      },
+      {
+        "path": "/api/alerts",
+        "method": "GET",
+        "description": "Get current quality alerts"
+      }
+    ]
+  },
+  "customization": {
+    "theme": {
+      "primary_color": "#007bff",
+      "success_color": "#28a745",
+      "warning_color": "#ffc107",
+      "error_color": "#dc3545"
+    },
+    "branding": {
+      "logo": "/assets/logo.png",
+      "company_name": "Claude Code Arena",
+      "footer_text": "Quality Dashboard v1.0.0"
+    }
+  }
+}

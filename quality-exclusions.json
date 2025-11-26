@@ -1,0 +1,160 @@
+{
+  "version": "1.0.0",
+  "description": "Quality gate exclusion rules for Claude Code Arena",
+  "project": "claude-arena",
+  "exclusions": {
+    "files": [
+      "**/tests/**",
+      "**/test_*.py",
+      "**/*.test.js",
+      "**/*.test.ts",
+      "**/*.spec.js",
+      "**/*.spec.ts",
+      "**/__pycache__/**",
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/coverage/**",
+      "**/htmlcov/**",
+      "**/migrations/**",
+      "**/seeders/**",
+      "**/fixtures/**",
+      "**/*.min.js",
+      "**/*.bundle.js",
+      "**/vendor/**",
+      "**/third_party/**"
+    ],
+    "rules": [
+      {
+        "id": "python:S101",
+        "description": "Use of assert statements",
+        "excluded_paths": ["**/tests/**"],
+        "reason": "Assert statements are acceptable and encouraged in test code"
+      },
+      {
+        "id": "python:S608",
+        "description": "SQL string formatting",
+        "excluded_paths": ["**/tests/**", "**/fixtures/**"],
+        "reason": "SQL string formatting acceptable in test fixtures and test data"
+      },
+      {
+        "id": "python:S106",
+        "description": "Use of print statements",
+        "excluded_paths": ["**/scripts/**"],
+        "reason": "Print statements acceptable in utility scripts"
+      },
+      {
+        "id": "javascript:S1121",
+        "description": "Use of console statements",
+        "excluded_paths": ["**/test/**", "**/tests/**"],
+        "reason": "Console logs acceptable in test code for debugging"
+      },
+      {
+        "id": "typescript:S1121",
+        "description": "Use of console statements",
+        "excluded_paths": ["**/test/**", "**/tests/**"],
+        "reason": "Console logs acceptable in test code for debugging"
+      },
+      {
+        "id": "common-js:DuplicatedBlocks",
+        "description": "Duplicated code blocks",
+        "excluded_paths": ["**/tests/**"],
+        "reason": "Test code may contain similar patterns for different test cases"
+      },
+      {
+        "id": "python:S1128",
+        "description": "Unused imports",
+        "excluded_paths": ["**/__init__.py"],
+        "reason": "__init__.py files may contain imports for package structure"
+      },
+      {
+        "id": "python:S6544",
+        "description": "TODO comments",
+        "excluded_paths": ["**/tests/**"],
+        "reason": "TODO comments acceptable in test code for future test improvements"
+      },
+      {
+        "id": "security:S2083",
+        "description": "Hardcoded credentials",
+        "excluded_paths": ["**/examples/**", "**/documentation/**"],
+        "reason": "Example code may contain placeholder credentials"
+      },
+      {
+        "id": "docker:DL3008",
+        "description": "Pin versions in Docker",
+        "excluded_paths": ["Dockerfile.dev"],
+        "reason": "Development Dockerfile may use latest versions for flexibility"
+      }
+    ]
+  },
+  "complexity_exclusions": {
+    "files": [
+      "**/tests/**",
+      "**/migrations/**",
+      "**/fixtures/**"
+    ],
+    "max_complexity": 15,
+    "reason": "Test and migration files may have higher complexity"
+  },
+  "coverage_exclusions": {
+    "files": [
+      "**/tests/**",
+      "**/test_*.py",
+      "**/__pycache__/**",
+      "**/migrations/**",
+      "**/fixtures/**",
+      "**/venv/**",
+      "**/env/**",
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**"
+    ],
+    "reason": "Test files and generated code should not count toward coverage metrics"
+  },
+  "duplication_exclusions": {
+    "files": [
+      "**/tests/**",
+      "**/migrations/**",
+      "**/fixtures/**",
+      "**/generated/**"
+    ],
+    "reason": "Test files and generated code may contain similar patterns"
+  },
+  "environment_specific": {
+    "development": {
+      "additional_exclusions": [
+        "**/debug/**",
+        "**/sandbox/**"
+      ],
+      "relaxed_rules": [
+        "python:S106",
+        "python:S1128"
+      ]
+    },
+    "staging": {
+      "additional_exclusions": [
+        "**/feature-flags/**"
+      ]
+    },
+    "production": {
+      "strict_rules": true,
+      "no_relaxations": true
+    }
+  },
+  "temporary_exclusions": [
+    {
+      "id": "legacy-code-001",
+      "description": "Temporary exclusion for legacy authentication module",
+      "files": ["**/auth/legacy/**"],
+      "expires": "2025-03-01T00:00:00Z",
+      "reason": "Legacy module scheduled for refactoring",
+      "owner": "security-team"
+    }
+  ],
+  "metrics_thresholds": {
+    "max_file_size_kb": 500,
+    "max_function_lines": 100,
+    "max_class_lines": 1000,
+    "max_nesting_depth": 5
+  }
+}

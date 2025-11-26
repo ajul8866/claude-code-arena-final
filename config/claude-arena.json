@@ -1,0 +1,195 @@
+{
+  "api": {
+    "endpoint": "${CLAUDE_ARENA_API_ENDPOINT:-https://api.claude-arena.com}",
+    "version": "v1",
+    "timeout": 30000,
+    "retries": 3,
+    "retryDelay": 1000
+  },
+  "auth": {
+    "method": "api-key",
+    "apiKey": "${CLAUDE_ARENA_API_KEY}",
+    "refreshToken": "${CLAUDE_ARENA_REFRESH_TOKEN}",
+    "tokenExpiry": 3600
+  },
+  "project": {
+    "defaultTemplate": "python-fastapi",
+    "templatesPath": "templates",
+    "outputPath": "dist",
+    "buildCommand": "npm run build",
+    "testCommand": "npm test",
+    "deployCommand": "npm run deploy"
+  },
+  "competition": {
+    "maxDuration": 3600000,
+    "maxParticipants": 100,
+    "defaultProblems": ["hello-world", "sorting", "search"],
+    "languages": ["python", "javascript", "java", "cpp"],
+    "memoryLimit": "256MB",
+    "timeLimit": "1000ms"
+  },
+  "competitor": {
+    "maxCompetitorsPerProject": 5,
+    "trainingDataPath": "data/training",
+    "modelsPath": "models",
+    "defaultModel": "claude-3-sonnet",
+    "hyperparameters": {
+      "learningRate": 0.001,
+      "batchSize": 32,
+      "epochs": 100
+    }
+  },
+  "development": {
+    "port": 8000,
+    "host": "localhost",
+    "hotReload": true,
+    "debugMode": true,
+    "logLevel": "debug",
+    "mockExternalApis": false
+  },
+  "testing": {
+    "framework": "pytest",
+    "coverageThreshold": 80,
+    "testPatterns": ["tests/**/*.py", "**/*.test.js"],
+    "excludePatterns": ["node_modules", ".git", "dist"],
+    "reporters": ["spec", "coverage"],
+    "parallel": true,
+    "maxWorkers": 4
+  },
+  "deployment": {
+    "environments": {
+      "development": {
+        "url": "https://dev.claude-arena.com",
+        "dockerfile": "Dockerfile.dev",
+        "registry": "ghcr.io/claude-arena/development"
+      },
+      "staging": {
+        "url": "https://staging.claude-arena.com",
+        "dockerfile": "Dockerfile.staging",
+        "registry": "ghcr.io/claude-arena/staging"
+      },
+      "production": {
+        "url": "https://claude-arena.com",
+        "dockerfile": "Dockerfile",
+        "registry": "ghcr.io/claude-arena/production"
+      }
+    },
+    "healthCheck": {
+      "path": "/health",
+      "timeout": 10000,
+      "retries": 3
+    },
+    "rollback": {
+      "enabled": true,
+      "maxVersions": 5,
+      "autoRollback": true
+    }
+  },
+  "monitoring": {
+    "enabled": true,
+    "metrics": {
+      "endpoint": "/metrics",
+      "interval": 60000,
+      "retention": "7d"
+    },
+    "logging": {
+      "level": "info",
+      "format": "json",
+      "outputs": ["console", "file"],
+      "file": {
+        "path": "logs/claude-arena.log",
+        "maxSize": "10MB",
+        "maxFiles": 5
+      }
+    },
+    "alerts": {
+      "errorThreshold": 10,
+      "responseTimeThreshold": 1000,
+      "memoryThreshold": 0.8,
+      "cpuThreshold": 0.8
+    }
+  },
+  "security": {
+    "encryption": {
+      "algorithm": "AES-256-GCM",
+      "keyRotation": 86400000
+    },
+    "validation": {
+      "inputSanitization": true,
+      "outputSanitization": true,
+      "schemaValidation": true
+    },
+    "permissions": {
+      "fileAccess": ["read", "write"],
+      "networkAccess": ["api.claude-arena.com"],
+      "commandExecution": ["npm", "python", "docker"]
+    }
+  },
+  "cli": {
+    "autoUpdate": true,
+    "updateChannel": "stable",
+    "cacheDirectory": ".cache/claude-arena",
+    "configDirectory": ".claude",
+    "logDirectory": "logs",
+    "completion": {
+      "enabled": true,
+      "shell": ["bash", "zsh", "fish"]
+    },
+    "aliases": {
+      "init": "arena-init",
+      "comp": "arena-competitor",
+      "comp-create": "arena-competitor create",
+      "comp-list": "arena-competitor list",
+      "comp-train": "arena-competitor train",
+      "comp-create": "arena-competition create",
+      "comp-start": "arena-competition start",
+      "comp-results": "arena-competition results",
+      "deploy": "arena-deploy",
+      "test": "arena-test"
+    }
+  },
+  "integration": {
+    "git": {
+      "autoCommit": false,
+      "branchStrategy": "feature-branch",
+      "pullRequestTemplate": "templates/pr.md"
+    },
+    "github": {
+      "actions": {
+        "onPush": ["test", "build"],
+        "onPullRequest": ["test", "build", "deploy-staging"],
+        "onMerge": ["deploy-production"]
+      },
+      "secrets": [
+        "CLAUDE_ARENA_API_KEY",
+        "DOCKER_REGISTRY_TOKEN"
+      ]
+    },
+    "docker": {
+      "registry": "ghcr.io",
+      "namespace": "claude-arena",
+      "buildArgs": {
+        "NODE_ENV": "production"
+      },
+      "labels": {
+        "maintainer": "Claude Arena Team",
+        "version": "1.0.0"
+      }
+    },
+    "kubernetes": {
+      "enabled": false,
+      "namespace": "claude-arena",
+      "serviceType": "LoadBalancer",
+      "resources": {
+        "requests": {
+          "cpu": "100m",
+          "memory": "128Mi"
+        },
+        "limits": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        }
+      }
+    }
+  }
+}

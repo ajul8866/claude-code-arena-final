@@ -1,0 +1,146 @@
+{
+  "name": "claude-arena-cli",
+  "version": "1.0.0",
+  "description": "Claude Arena CLI Configuration",
+  "author": "Claude Arena Team",
+  "license": "MIT",
+  "cli": {
+    "name": "claude-arena",
+    "description": "Claude Arena CLI tool for managing AI coding competitions",
+    "version": "1.0.0",
+    "entry": "src/cli/main.py",
+    "commands": {
+      "init": {
+        "description": "Initialize a new Claude Arena project",
+        "usage": "claude-arena init [project-name]",
+        "options": {
+          "--template": {
+            "description": "Project template to use",
+            "type": "string",
+            "default": "default"
+          },
+          "--force": {
+            "description": "Force overwrite existing files",
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "competitor": {
+        "description": "Manage AI competitors",
+        "usage": "claude-arena competitor [subcommand]",
+        "subcommands": {
+          "create": {
+            "description": "Create a new competitor",
+            "options": {
+              "--name": {"type": "string", "required": true},
+              "--model": {"type": "string", "default": "claude-3-sonnet"},
+              "--config": {"type": "string"}
+            }
+          },
+          "list": {
+            "description": "List all competitors"
+          },
+          "delete": {
+            "description": "Delete a competitor",
+            "options": {
+              "--id": {"type": "string", "required": true}
+            }
+          }
+        }
+      },
+      "competition": {
+        "description": "Manage coding competitions",
+        "usage": "claude-arena competition [subcommand]",
+        "subcommands": {
+          "create": {
+            "description": "Create a new competition",
+            "options": {
+              "--name": {"type": "string", "required": true},
+              "--problems": {"type": "array", "required": true},
+              "--duration": {"type": "number", "default": 3600}
+            }
+          },
+          "start": {
+            "description": "Start a competition",
+            "options": {
+              "--id": {"type": "string", "required": true}
+            }
+          }
+        }
+      },
+      "deploy": {
+        "description": "Deploy project to Claude Arena",
+        "usage": "claude-arena deploy [environment]",
+        "options": {
+          "--config": {"type": "string"},
+          "--dry-run": {"type": "boolean", "default": false}
+        }
+      },
+      "test": {
+        "description": "Run tests",
+        "usage": "claude-arena test [type]",
+        "options": {
+          "--coverage": {"type": "boolean", "default": false},
+          "--watch": {"type": "boolean", "default": false}
+        }
+      }
+    },
+    "configuration": {
+      "files": [
+        ".claude/config.json",
+        "config/claude-arena.json",
+        ".arena.json"
+      ],
+      "environment_variables": [
+        "CLAUDE_ARENA_API_KEY",
+        "CLAUDE_ARENA_ENDPOINT",
+        "CLAUDE_ARENA_TIMEOUT"
+      ]
+    },
+    "plugins": {
+      "enabled": true,
+      "directory": "plugins",
+      "auto_load": true,
+      "required_permissions": ["file", "network", "subprocess"]
+    },
+    "validation": {
+      "strict": false,
+      "schemas": {
+        "project": "schemas/project.json",
+        "competitor": "schemas/competitor.json"
+      }
+    }
+  },
+  "api": {
+    "endpoint": "${CLAUDE_ARENA_ENDPOINT:-https://api.claude-arena.com}",
+    "version": "v1",
+    "timeout": 30000,
+    "retries": 3,
+    "authentication": {
+      "type": "api-key",
+      "header": "X-API-Key"
+    }
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    "file": "logs/claude-arena-cli.log",
+    "console": true
+  },
+  "templates": {
+    "directory": "templates",
+    "default": "python-fastapi",
+    "available": [
+      "python-fastapi",
+      "node-express",
+      "java-spring",
+      "cpp-competitor"
+    ]
+  },
+  "development": {
+    "debug": false,
+    "hot_reload": false,
+    "mock_apis": false
+  }
+}

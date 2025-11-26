@@ -1,0 +1,58 @@
+{
+  "environment": "development",
+  "strict_mode": false,
+  "fail_on_error": false,
+  "timeout_minutes": 15,
+  "quality_gates": {
+    "coverage": {
+      "threshold": 70,
+      "enabled": true,
+      "critical": false
+    },
+    "security": {
+      "high_issues_threshold": 5,
+      "medium_issues_threshold": 20,
+      "enabled": true,
+      "critical": false
+    },
+    "complexity": {
+      "max_complexity": 15,
+      "enabled": true,
+      "critical": false
+    },
+    "duplication": {
+      "max_duplication_percentage": 5,
+      "enabled": true,
+      "critical": false
+    },
+    "test_success_rate": {
+      "threshold": 85,
+      "enabled": true,
+      "critical": false
+    },
+    "performance": {
+      "enabled": false,
+      "critical": false
+    }
+  },
+  "exclusions": [
+    "**/debug/**",
+    "**/sandbox/**",
+    "**/experiments/**"
+  ],
+  "relaxed_rules": [
+    "python:S106",
+    "python:S1128",
+    "complexity"
+  ],
+  "notifications": {
+    "on_success": false,
+    "on_warning": false,
+    "on_error": true
+  },
+  "retry_mechanism": {
+    "enabled": true,
+    "max_attempts": 2,
+    "delay_between_attempts": 15
+  }
+}

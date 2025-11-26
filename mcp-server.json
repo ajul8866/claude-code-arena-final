@@ -1,0 +1,204 @@
+{
+  "name": "claude-arena-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP (Model Context Protocol) Server for Claude Arena Integration",
+  "author": "Claude Arena Team",
+  "license": "MIT",
+  "main": "src/mcp/server.js",
+  "scripts": {
+    "start": "node src/mcp/server.js",
+    "dev": "nodemon src/mcp/server.js",
+    "build": "webpack --mode production",
+    "test": "jest --coverage",
+    "lint": "eslint src/mcp/**/*.js",
+    "validate": "node scripts/validate-mcp.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.14.2",
+    "uuid": "^9.0.1",
+    "joi": "^17.11.0",
+    "winston": "^3.11.0",
+    "dotenv": "^16.3.1",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "jest": "^29.7.0",
+    "eslint": "^8.54.0",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.4"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "mcp": {
+    "version": "1.0",
+    "server": {
+      "host": "localhost",
+      "port": 3001,
+      "websocketPort": 3002,
+      "maxConnections": 1000,
+      "timeout": 30000
+    },
+    "protocol": {
+      "version": "2024-01-01",
+      "capabilities": {
+        "tools": true,
+        "resources": true,
+        "prompts": true,
+        "logging": true
+      }
+    },
+    "tools": {
+      "code-generation": {
+        "description": "Generate code based on requirements",
+        "parameters": {
+          "language": {
+            "type": "string",
+            "enum": ["python", "javascript", "java", "cpp", "c"],
+            "required": true
+          },
+          "requirements": {
+            "type": "string",
+            "required": true
+          },
+          "style": {
+            "type": "string",
+            "enum": ["functional", "object-oriented", "procedural"],
+            "default": "functional"
+          }
+        }
+      },
+      "code-review": {
+        "description": "Review code for quality and issues",
+        "parameters": {
+          "code": {
+            "type": "string",
+            "required": true
+          },
+          "language": {
+            "type": "string",
+            "required": true
+          },
+          "focus": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["security", "performance", "style", "bugs"]
+            },
+            "default": ["bugs", "security"]
+          }
+        }
+      },
+      "competition-management": {
+        "description": "Manage coding competitions",
+        "parameters": {
+          "action": {
+            "type": "string",
+            "enum": ["create", "start", "stop", "results"],
+            "required": true
+          },
+          "competitionId": {
+            "type": "string",
+            "required": false
+          },
+          "config": {
+            "type": "object",
+            "required": false
+          }
+        }
+      }
+    },
+    "resources": {
+      "templates": {
+        "description": "Code templates and patterns",
+        "path": "templates/",
+        "cache": true
+      },
+      "examples": {
+        "description": "Example code and solutions",
+        "path": "examples/",
+        "cache": true
+      },
+      "documentation": {
+        "description": "API documentation and guides",
+        "path": "docs/",
+        "cache": false
+      }
+    },
+    "logging": {
+      "level": "info",
+      "format": "json",
+      "outputs": ["console", "file"],
+      "file": {
+        "path": "logs/mcp-server.log",
+        "maxSize": "10MB",
+        "maxFiles": 5
+      }
+    },
+    "security": {
+      "authentication": {
+        "enabled": true,
+        "type": "jwt",
+        "secret": "${MCP_JWT_SECRET}",
+        "expiry": "24h"
+      },
+      "authorization": {
+        "enabled": true,
+        "roles": ["user", "admin", "competitor"],
+        "permissions": {
+          "user": ["read", "execute"],
+          "admin": ["read", "write", "execute"],
+          "competitor": ["read", "write", "execute"]
+        }
+      },
+      "rateLimit": {
+        "enabled": true,
+        "windowMs": 900000,
+        "max": 100
+      }
+    },
+    "monitoring": {
+      "metrics": {
+        "enabled": true,
+        "path": "/metrics",
+        "collectDefaultMetrics": true
+      },
+      "health": {
+        "enabled": true,
+        "path": "/health",
+        "detailed": true
+      }
+    },
+    "integration": {
+      "claude-arena-api": {
+        "enabled": true,
+        "endpoint": "${CLAUDE_ARENA_API_ENDPOINT}",
+        "timeout": 30000,
+        "retries": 3
+      },
+      "database": {
+        "enabled": true,
+        "url": "${DATABASE_URL}",
+        "pool": {
+          "min": 2,
+          "max": 10
+        }
+      },
+      "redis": {
+        "enabled": true,
+        "url": "${REDIS_URL}",
+        "keyPrefix": "mcp:"
+      }
+    },
+    "development": {
+      "hotReload": true,
+      "debugMode": true,
+      "mockApis": false,
+      "testData": true
+    }
+  }
+}

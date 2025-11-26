@@ -1,0 +1,70 @@
+{
+  "metadata": {
+    "generated_at": "2025-11-25T23:41:25.395436Z",
+    "project_name": "claude-arena",
+    "project_root": "/root/ajul",
+    "report_version": "1.0.0"
+  },
+  "metrics": {},
+  "quality_gates": {
+    "coverage_passed": false,
+    "security_passed": false,
+    "tests_passed": false,
+    "complexity_passed": true,
+    "duplication_passed": false,
+    "overall_passed": false
+  },
+  "security": {
+    "error": "Security scan failed: Command not found: bandit"
+  },
+  "coverage": {
+    "error": "Coverage file not found"
+  },
+  "complexity": {
+    "error": "Complexity analysis failed: Command not found: flake8"
+  },
+  "duplication": {
+    "error": "Duplication analysis failed: Command not found: jscpd"
+  },
+  "tests": {
+    "error": "No test result files found"
+  },
+  "recommendations": [
+    "Code quality is excellent! Maintain current standards."
+  ],
+  "dependencies": {
+    "python": {
+      "count": 39,
+      "dependencies": [
+        "fastapi>=0.104.1,<0.105.0",
+        "uvicorn[standard]>=0.24.0,<0.25.0",
+        "pydantic>=2.5.0,<3.0.0",
+        "pydantic-settings>=2.1.0,<3.0.0",
+        "sqlalchemy>=2.0.23,<2.1.0",
+        "alembic>=1.12.1,<2.0.0",
+        "psycopg2-binary>=2.9.9,<3.0.0",
+        "redis>=5.0.1,<6.0.0",
+        "websockets>=12.0,<13.0.0",
+        "httpx>=0.25.2,<1.0.0"
+      ]
+    },
+    "nodejs": {
+      "production_count": 6,
+      "development_count": 3,
+      "production_packages": [
+        "concurrently",
+        "cross-env",
+        "fastapi",
+        "uvicorn",
+        "typer",
+        "rich"
+      ],
+      "development_packages": [
+        "eslint",
+        "nodemon",
+        "prettier"
+      ]
+    }
+  },
+  "quality_score": 0
+}

@@ -1,0 +1,54 @@
+{
+  "environment": "staging",
+  "strict_mode": true,
+  "fail_on_error": true,
+  "timeout_minutes": 20,
+  "quality_gates": {
+    "coverage": {
+      "threshold": 85,
+      "enabled": true,
+      "critical": true
+    },
+    "security": {
+      "high_issues_threshold": 0,
+      "medium_issues_threshold": 10,
+      "enabled": true,
+      "critical": true
+    },
+    "complexity": {
+      "max_complexity": 12,
+      "enabled": true,
+      "critical": false
+    },
+    "duplication": {
+      "max_duplication_percentage": 3,
+      "enabled": true,
+      "critical": false
+    },
+    "test_success_rate": {
+      "threshold": 95,
+      "enabled": true,
+      "critical": true
+    },
+    "performance": {
+      "enabled": true,
+      "critical": false,
+      "response_time_p95_ms": 500,
+      "throughput_rps_min": 100
+    }
+  },
+  "exclusions": [
+    "**/feature-flags/**"
+  ],
+  "relaxed_rules": [],
+  "notifications": {
+    "on_success": true,
+    "on_warning": true,
+    "on_error": true
+  },
+  "retry_mechanism": {
+    "enabled": true,
+    "max_attempts": 3,
+    "delay_between_attempts": 30
+  }
+}

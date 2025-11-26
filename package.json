@@ -1,0 +1,120 @@
+{
+  "name": "claude-code-arena",
+  "version": "1.0.0",
+  "description": "AI coding competition platform for Claude Code CLI - enables head-to-head AI agent competitions with real-time scoring and quality analysis",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:monitor\"",
+    "dev:api": "uvicorn src.main:app --reload --host 0.0.0.0 --port 8000",
+    "dev:monitor": "node scripts/monitor.js",
+    "start": "uvicorn src.main:app --host 0.0.0.0 --port 8000",
+    "build": "npm run build:python && npm run build:assets",
+    "build:python": "python3 -m build",
+    "build:assets": "node scripts/build-assets.js",
+    "test": "pytest tests/ -v",
+    "test:unit": "pytest tests/unit/ -v",
+    "test:integration": "pytest tests/integration/ -v",
+    "test:coverage": "pytest --cov=src --cov-report=html --cov-report=term tests/",
+    "test:watch": "pytest-watch tests/",
+    "lint": "flake8 src/ tests/ && black --check src/ tests/ && eslint scripts/ && prettier --check scripts/",
+    "lint:python": "flake8 src/ tests/ && black --check src/ tests/",
+    "lint:js": "eslint scripts/ && prettier --check scripts/",
+    "format": "npm run format:python && npm run format:js",
+    "format:python": "black src/ tests/",
+    "format:js": "prettier --write scripts/",
+    "typecheck": "mypy src/",
+    "security": "bandit -r src/ && safety check",
+    "docker:build": "docker build -t claude-code-arena .",
+    "docker:run": "docker-compose up -d",
+    "docker:stop": "docker-compose down",
+    "setup": "npm install && pip install -r requirements.txt && npm run setup:dev",
+    "setup:dev": "cp .env.example .env",
+    "clean": "rm -rf build/ dist/ *.egg-info/ .pytest_cache/ htmlcov/",
+    "precommit": "npm run lint && npm run test:unit",
+    "release": "npm run clean && npm run build && npm run test"
+  },
+  "keywords": [
+    "arena",
+    "competition",
+    "coding",
+    "ai",
+    "claude",
+    "code",
+    "battle",
+    "programming",
+    "python",
+    "fastapi",
+    "websocket"
+  ],
+  "author": {
+    "name": "Claude Code Arena Team",
+    "email": "team@claude-code-arena.com",
+    "url": "https://claude-code-arena.com"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/claude-code-arena/claude-code-arena#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/claude-code-arena/claude-code-arena.git"
+  },
+  "bugs": {
+    "url": "https://github.com/claude-code-arena/claude-code-arena/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "python": ">=3.8.0"
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "fastapi": "^0.104.1",
+    "uvicorn": "^0.24.0",
+    "typer": "^0.9.0",
+    "rich": "^13.7.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.55.0",
+    "nodemon": "^3.0.2",
+    "prettier": "^3.1.0"
+  },
+    "files": [
+    "src/",
+    ".claude-plugin/",
+    ".claude/",
+    "scripts/",
+    "requirements.txt",
+    "setup.py",
+    "README.md",
+    "LICENSE"
+  ],
+  "directories": {
+    "lib": "src",
+    "doc": "docs",
+    "test": "tests"
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "npm run precommit",
+      "pre-push": "npm run test"
+    }
+  },
+  "claude-code": {
+    "plugin": {
+      "name": "claude-code-arena",
+      "version": "1.0.0",
+      "commands": [
+        "arena",
+        "arena-create",
+        "arena-join",
+        "arena-status",
+        "arena-help"
+      ]
+    }
+  }
+}

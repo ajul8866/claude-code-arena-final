@@ -1,0 +1,82 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 3001,
+    "websocketPort": 3002,
+    "workers": 4,
+    "timeout": 30000,
+    "keepAlive": true
+  },
+  "security": {
+    "cors": {
+      "origin": ["https://claude.ai", "https://console.anthropic.com"],
+      "credentials": true
+    },
+    "helmet": {
+      "contentSecurityPolicy": {
+        "directives": {
+          "defaultSrc": ["'self'"],
+          "scriptSrc": ["'self'", "'unsafe-inline'"],
+          "styleSrc": ["'self'", "'unsafe-inline'"]
+        }
+      }
+    },
+    "rateLimit": {
+      "windowMs": 900000,
+      "max": 100,
+      "message": "Too many requests from this IP"
+    }
+  },
+  "logging": {
+    "level": "info",
+    "format": "json",
+    "file": {
+      "enabled": true,
+      "path": "logs/mcp-server.log",
+      "maxSize": "10MB",
+      "maxFiles": 5
+    },
+    "console": {
+      "enabled": true,
+      "colorize": false
+    }
+  },
+  "mcp": {
+    "maxConnections": 1000,
+    "heartbeatInterval": 30000,
+    "reconnectTimeout": 5000,
+    "messageQueueSize": 1000,
+    "tools": {
+      "timeout": 60000,
+      "maxConcurrency": 10
+    },
+    "resources": {
+      "cacheSize": 100,
+      "cacheTimeout": 300000
+    }
+  },
+  "database": {
+    "url": "${DATABASE_URL}",
+    "pool": {
+      "min": 2,
+      "max": 10,
+      "idleTimeoutMillis": 30000
+    }
+  },
+  "redis": {
+    "url": "${REDIS_URL}",
+    "keyPrefix": "claude-arena:mcp:",
+    "retryDelayOnFailover": 100
+  },
+  "monitoring": {
+    "metrics": {
+      "enabled": true,
+      "path": "/metrics",
+      "collectDefaultMetrics": true
+    },
+    "health": {
+      "path": "/health",
+      "detailed": true
+    }
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "name": "claude-arena",
+  "version": "1.0.0",
+  "description": "Claude Code Arena CLI Plugin Configuration",
+  "author": "Claude Arena Team",
+  "license": "MIT",
+  "homepage": "https://github.com/claude-arena/claude-arena",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/claude-arena/claude-arena.git"
+  },
+  "keywords": [
+    "claude",
+    "ai",
+    "coding",
+    "competition",
+    "arena",
+    "cli",
+    "plugin"
+  ],
+  "claude": {
+    "plugin": {
+      "type": "tool",
+      "entry": "src/cli/index.js",
+      "capabilities": [
+        "code-generation",
+        "code-review",
+        "testing",
+        "documentation",
+        "deployment"
+      ],
+      "permissions": [
+        "read-file",
+        "write-file",
+        "execute-command",
+        "network-access"
+      ]
+    },
+    "commands": {
+      "arena-init": {
+        "description": "Initialize a new Claude Arena project",
+        "parameters": {
+          "name": {
+            "type": "string",
+            "required": true,
+            "description": "Project name"
+          },
+          "template": {
+            "type": "string",
+            "required": false,
+            "default": "default",
+            "description": "Project template"
+          }
+        }
+      },
+      "arena-competitor": {
+        "description": "Manage AI competitors",
+        "subcommands": {
+          "create": {
+            "description": "Create a new competitor",
+            "parameters": {
+              "name": {"type": "string", "required": true},
+              "model": {"type": "string", "required": true}
+            }
+          },
+          "list": {
+            "description": "List all competitors"
+          },
+          "train": {
+            "description": "Train a competitor",
+            "parameters": {
+              "id": {"type": "string", "required": true},
+              "data": {"type": "string", "required": false}
+            }
+          }
+        }
+      },
+      "arena-competition": {
+        "description": "Manage coding competitions",
+        "subcommands": {
+          "create": {
+            "description": "Create a new competition",
+            "parameters": {
+              "name": {"type": "string", "required": true},
+              "problems": {"type": "array", "required": true}
+            }
+          },
+          "start": {
+            "description": "Start a competition",
+            "parameters": {
+              "id": {"type": "string", "required": true}
+            }
+          },
+          "results": {
+            "description": "Show competition results",
+            "parameters": {
+              "id": {"type": "string", "required": false}
+            }
+          }
+        }
+      },
+      "arena-deploy": {
+        "description": "Deploy to Claude Arena platform",
+        "parameters": {
+          "environment": {
+            "type": "string",
+            "required": false,
+            "enum": ["development", "staging", "production"],
+            "default": "development"
+          },
+          "config": {
+            "type": "string",
+            "required": false,
+            "description": "Deployment configuration file"
+          }
+        }
+      },
+      "arena-test": {
+        "description": "Run tests for Claude Arena project",
+        "parameters": {
+          "type": {
+            "type": "string",
+            "required": false,
+            "enum": ["unit", "integration", "performance", "all"],
+            "default": "all"
+          },
+          "coverage": {
+            "type": "boolean",
+            "required": false,
+            "default": false
+          }
+        }
+      }
+    },
+    "hooks": {
+      "pre-command": "scripts/pre-command.js",
+      "post-command": "scripts/post-command.js",
+      "error-handler": "scripts/error-handler.js"
+    },
+    "environment": {
+      "variables": [
+        "CLAUDE_Arena_API_KEY",
+        "CLAUDE_Arena_ENDPOINT",
+        "CLAUDE_Arena_TIMEOUT"
+      ],
+      "config_files": [
+        ".arena.json",
+        ".arena.env",
+        "arena.config.js"
+      ]
+    },
+    "validation": {
+      "schemas": {
+        "project": "schemas/project.json",
+        "competitor": "schemas/competitor.json",
+        "competition": "schemas/competition.json"
+      },
+      "rules": {
+        "max-competitors": 10,
+        "max-problems-per-competition": 20,
+        "allowed-file-types": [".py", ".js", ".ts", ".java", ".cpp", ".c"]
+      }
+    },
+    "monitoring": {
+      "enabled": true,
+      "metrics": [
+        "command-execution-time",
+        "success-rate",
+        "error-count",
+        "resource-usage"
+      ],
+      "logging": {
+        "level": "info",
+        "format": "json",
+        "file": "logs/arena-cli.log"
+      }
+    },
+    "security": {
+      "authentication": {
+        "type": "api-key",
+        "header": "X-API-Key"
+      },
+      "rate-limit": {
+        "requests": 100,
+        "window": "15m"
+      },
+      "allowed-domains": [
+        "api.claude-arena.com",
+        "staging.claude-arena.com"
+      ]
+    },
+    "integration": {
+      "mcp": {
+        "enabled": true,
+        "server": "mcp-server/config.json",
+        "timeout": 30000
+      },
+      "github": {
+        "enabled": true,
+        "actions": [
+          "create-pull-request",
+          "run-tests",
+          "deploy"
+        ]
+      },
+      "docker": {
+        "enabled": true,
+        "registries": [
+          "ghcr.io",
+          "docker.io"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "name": "claude-code-arena",
+  "version": "1.0.0",
+  "description": "Claude Code Arena - AI coding competition platform for head-to-head AI agent battles with real-time scoring and quality analysis",
+  "author": "Claude Code Arena Team",
+  "homepage": "https://github.com/claude-code-arena/claude-code-arena",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/claude-code-arena/claude-code-arena.git"
+  },
+  "keywords": ["arena", "competition", "coding", "ai", "claude", "code", "battle", "programming"],
+  "license": "MIT",
+  "engines": {
+    "claude-code": ">=1.0.0"
+  },
+  "commands": [
+    {
+      "name": "arena",
+      "description": "Main command router for Claude Code Arena - shows available arena commands and help",
+      "category": "management"
+    },
+    {
+      "name": "arena-create",
+      "description": "Create new AI coding competition room with specified parameters",
+      "category": "competition"
+    },
+    {
+      "name": "arena-join",
+      "description": "Join existing competition room with agent registration",
+      "category": "competition"
+    },
+    {
+      "name": "arena-status",
+      "description": "Display current competition status, participants, and scoring information",
+      "category": "monitoring"
+    },
+    {
+      "name": "arena-help",
+      "description": "Show comprehensive help for all arena commands and usage examples",
+      "category": "help"
+    }
+  ],
+  "capabilities": [
+    "file-system",
+    "network",
+    "process-execution",
+    "environment-variables"
+  ],
+  "dependencies": {
+    "fastapi": "^0.104.0",
+    "uvicorn": "^0.24.0",
+    "pydantic": "^2.5.0",
+    "sqlalchemy": "^2.0.0",
+    "redis": "^5.0.0",
+    "psycopg2-binary": "^2.9.0",
+    "websockets": "^12.0"
+  },
+  "devDependencies": {
+    "pytest": "^7.4.0",
+    "pytest-asyncio": "^0.21.0",
+    "pytest-cov": "^4.1.0",
+    "black": "^23.10.0",
+    "flake8": "^6.1.0",
+    "mypy": "^1.7.0"
+  }
+}

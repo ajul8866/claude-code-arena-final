@@ -1,0 +1,238 @@
+{
+  "version": "1.0.0",
+  "name": "Claude Code Arena Quality Gates",
+  "description": "Quality gate configuration for enforcing code standards",
+  "project": "claude-arena",
+  "environments": {
+    "development": {
+      "strict_mode": false,
+      "fail_on_error": false,
+      "timeout_minutes": 15
+    },
+    "staging": {
+      "strict_mode": true,
+      "fail_on_error": true,
+      "timeout_minutes": 20
+    },
+    "production": {
+      "strict_mode": true,
+      "fail_on_error": true,
+      "timeout_minutes": 30
+    }
+  },
+  "gates": [
+    {
+      "name": "Code Coverage",
+      "metric": "coverage",
+      "condition": ">= 90%",
+      "critical": true,
+      "error_message": "Code coverage below 90%",
+      "tools": ["pytest", "coverage"],
+      "weights": {
+        "development": 0.15,
+        "staging": 0.25,
+        "production": 0.30
+      }
+    },
+    {
+      "name": "Test Success Rate",
+      "metric": "test_success_rate",
+      "condition": ">= 95%",
+      "critical": true,
+      "error_message": "Test success rate below 95%",
+      "tools": ["pytest"],
+      "weights": {
+        "development": 0.10,
+        "staging": 0.15,
+        "production": 0.20
+      }
+    },
+    {
+      "name": "Security Scan",
+      "metric": "security_issues",
+      "condition": "HIGH == 0",
+      "critical": true,
+      "error_message": "High severity security issues detected",
+      "tools": ["bandit", "safety"],
+      "weights": {
+        "development": 0.20,
+        "staging": 0.25,
+        "production": 0.25
+      }
+    },
+    {
+      "name": "Code Complexity",
+      "metric": "cyclomatic_complexity",
+      "condition": "<= 10",
+      "critical": false,
+      "error_message": "Code complexity exceeds threshold",
+      "tools": ["flake8", "radon"],
+      "weights": {
+        "development": 0.10,
+        "staging": 0.15,
+        "production": 0.15
+      }
+    },
+    {
+      "name": "Code Duplication",
+      "metric": "duplication_percentage",
+      "condition": "<= 3%",
+      "critical": false,
+      "error_message": "Code duplication exceeds 3%",
+      "tools": ["jscpd"],
+      "weights": {
+        "development": 0.10,
+        "staging": 0.10,
+        "production": 0.10
+      }
+    },
+    {
+      "name": "Linting",
+      "metric": "linting_errors",
+      "condition": "== 0",
+      "critical": false,
+      "error_message": "Linting errors detected",
+      "tools": ["flake8", "eslint"],
+      "weights": {
+        "development": 0.15,
+        "staging": 0.10,
+        "production": 0.10
+      }
+    },
+    {
+      "name": "Performance",
+      "metric": "performance_regression",
+      "condition": "<= 5%",
+      "critical": false,
+      "error_message": "Performance regression detected",
+      "tools": ["pytest-benchmark", "locust"],
+      "weights": {
+        "development": 0.10,
+        "staging": 0.05,
+        "production": 0.05
+      }
+    }
+  ],
+  "failure_conditions": {
+    "critical_gates_failed": true,
+    "overall_quality_score_below_80": true,
+    "security_issues_high": true,
+    "tests_failed": true,
+    "coverage_below_threshold": true
+  },
+  "retry_mechanism": {
+    "enabled": true,
+    "max_attempts": 3,
+    "delay_between_attempts": 30,
+    "backoff_multiplier": 2,
+    "retry_on_flaky_tests": true,
+    "retry_on_network_errors": true,
+    "retry_on_timeout": false
+  },
+  "timeout_configurations": {
+    "analysis_timeout": 1800,
+    "test_timeout": 900,
+    "security_scan_timeout": 600,
+    "performance_test_timeout": 1200,
+    "quality_gate_evaluation_timeout": 300
+  },
+  "quality_thresholds": {
+    "excellent": { "min_score": 95, "color": "#28a745" },
+    "good": { "min_score": 85, "max_score": 94, "color": "#17a2b8" },
+    "fair": { "min_score": 70, "max_score": 84, "color": "#ffc107" },
+    "poor": { "max_score": 69, "color": "#dc3545" }
+  },
+  "exclusions": {
+    "files": [
+      "**/tests/**",
+      "**/__pycache__/**",
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/migrations/**",
+      "**/fixtures/**"
+    ],
+    "rules": [
+      {
+        "rule": "complexity",
+        "excluded_paths": ["**/tests/**"],
+        "reason": "Test files may have higher complexity"
+      },
+      {
+        "rule": "security",
+        "excluded_paths": ["**/test_fixtures/**"],
+        "reason": "Test fixtures may contain intentional security examples"
+      }
+    ]
+  },
+  "notifications": {
+    "channels": {
+      "slack": {
+        "enabled": true,
+        "webhook_url_env": "SLACK_WEBHOOK",
+        "channels": {
+          "success": "#quality-updates",
+          "warning": "#quality-alerts",
+          "error": "#quality-alerts"
+        }
+      },
+      "email": {
+        "enabled": false,
+        "recipients": ["dev-team@company.com"],
+        "on_error_only": true
+      }
+    },
+    "message_templates": {
+      "success": "✅ Quality gates passed for {branch} ({commit_hash[:8]})",
+      "warning": "⚠️ Quality gate warnings for {branch} ({commit_hash[:8]}): {warnings}",
+      "error": "❌ Quality gates failed for {branch} ({commit_hash[:8]}): {failed_gates}"
+    }
+  },
+  "dashboard": {
+    "enabled": true,
+    "title": "Claude Code Arena Quality Dashboard",
+    "refresh_interval": 300,
+    "metrics_display": [
+      "coverage",
+      "test_success_rate",
+      "security_score",
+      "complexity_score",
+      "duplication_percentage",
+      "overall_quality_score"
+    ],
+    "trends": {
+      "enabled": true,
+      "period_days": 30
+    }
+  },
+  "integration": {
+    "github_actions": {
+      "enabled": true,
+      "workflow_file": ".github/workflows/quality-gates.yml",
+      "pr_checks": true,
+      "status_checks": true
+    },
+    "sonarqube": {
+      "enabled": true,
+      "project_key": "claude-arena",
+      "quality_gate": "claude-arena-quality-gate"
+    },
+    "jenkins": {
+      "enabled": false,
+      "pipeline_file": "Jenkinsfile.quality"
+    }
+  },
+  "reporting": {
+    "formats": ["json", "html", "junit"],
+    "output_directory": "quality-reports",
+    "archive_reports": true,
+    "retention_days": 90
+  },
+  "baselines": {
+    "enabled": true,
+    "baseline_file": "quality-baseline.json",
+    "auto_update": true,
+    "update_frequency": "weekly",
+    "significant_change_threshold": 5
+  }
+}

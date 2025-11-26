@@ -1,0 +1,284 @@
+# Quality Gates Notification Configuration
+# Defines how and when quality gate notifications are sent
+
+version: "1.0"
+project: "claude-arena"
+
+# Notification Channels
+channels:
+  slack:
+    enabled: true
+    webhook_url: "${SLACK_WEBHOOK}"
+    default_channel: "#quality-alerts"
+
+    # Channel routing based on severity and status
+    routing:
+      success:
+        channels: ["#quality-updates"]
+        mention_users: false
+        mention_channel: false
+
+      warning:
+        channels: ["#quality-alerts"]
+        mention_users: ["@quality-team"]
+        mention_channel: false
+
+      error:
+        channels: ["#quality-alerts", "#dev-team"]
+        mention_users: ["@dev-team-lead", "@quality-engineer"]
+        mention_channel: true
+
+    # Message customization
+    message_templates:
+      success: |
+        ✅ *Quality Gates Passed*
+        Branch: `{branch}`
+        Commit: `{commit_hash[:8]}`
+        Score: `{quality_score}/100`
+        Duration: `{duration}s`
+
+      warning: |
+        ⚠️ *Quality Gate Warnings*
+        Branch: `{branch}`
+        Commit: `{commit_hash[:8]}`
+        Score: `{quality_score}/100`
+        Warnings: `{warnings}`
+
+      error: |
+        ❌ *Quality Gates Failed*
+        Branch: `{branch}`
+        Commit: `{commit_hash[:8]}`
+        Score: `{quality_score}/100`
+        Failed Gates: `{failed_gates}`
+        *Action Required*: Review and fix issues before merge
+
+    # Attachment formatting
+    attachments:
+      enabled: true
+      include_metrics: true
+      include_recommendations: true
+      color_by_status: true  # Green for success, yellow for warning, red for error
+
+  email:
+    enabled: false
+    smtp_server: "smtp.company.com"
+    smtp_port: 587
+    use_tls: true
+
+    # Authentication
+    username: "${SMTP_USERNAME}"
+    password: "${SMTP_PASSWORD}"
+
+    # Recipients
+    recipients:
+      success: ["team@company.com"]
+      warning: ["dev-team@company.com", "quality-team@company.com"]
+      error: ["dev-team@company.com", "quality-team@company.com", "management@company.com"]
+
+    # Message templates
+    templates:
+      subject_success: "✅ Quality Gates Passed - {project}/{branch}"
+      subject_warning: "⚠️ Quality Gate Warnings - {project}/{branch}"
+      subject_error: "❌ Quality Gates Failed - {project}/{branch}"
+
+    # Include detailed reports as attachments
+    include_reports: true
+
+  teams:
+    enabled: false
+    webhook_url: "${TEAMS_WEBHOOK}"
+
+  webhook:
+    enabled: true
+    endpoints:
+      - url: "${QUALITY_WEBHOOK_ENDPOINT}"
+        method: "POST"
+        headers:
+          Authorization: "Bearer ${WEBHOOK_TOKEN}"
+          Content-Type: "application/json"
+
+        # Retry configuration
+        retry_attempts: 3
+        retry_delay: 5
+
+# Notification Triggers
+triggers:
+  # Quality gate status changes
+  quality_gate_status:
+    on_success: true
+    on_warning: true
+    on_error: true
+
+    # Minimum time between notifications to avoid spam
+    throttle_minutes: 15
+
+    # Only notify on status changes, not every run
+    notify_on_change_only: true
+
+  # Specific metric thresholds
+  metric_thresholds:
+    - metric: "coverage"
+      threshold: 85  # Alert when coverage drops below 85%
+      severity: "warning"
+      message: "Coverage dropped to {value}% (threshold: {threshold}%)"
+
+    - metric: "security_high_issues"
+      threshold: 0  # Alert when any high-severity security issues found
+      severity: "error"
+      message: "Found {value} high-severity security issues"
+
+    - metric: "test_success_rate"
+      threshold: 90  # Alert when test success rate drops below 90%
+      severity: "warning"
+      message: "Test success rate dropped to {value}% (threshold: {threshold}%)"
+
+    - metric: "quality_score"
+      threshold: 70  # Alert when overall quality score drops below 70
+      severity: "error"
+      message: "Quality score dropped to {value} (threshold: {threshold})"
+
+  # Performance regression
+  performance_regression:
+    enabled: true
+    threshold_percent: 10  # Alert when performance degrades by 10%
+    severity: "warning"
+    comparison_period: "7d"  # Compare with 7 days ago
+
+# Notification Scheduling
+scheduling:
+  # Quiet hours - don't send non-critical notifications during these times
+  quiet_hours:
+    enabled: true
+    start_time: "22:00"
+    end_time: "08:00"
+    timezone: "UTC"
+
+    # Skip notifications during weekends
+    skip_weekends: true
+
+    # Critical notifications always break through quiet hours
+    critical_override: true
+
+  # Scheduled summaries
+  summaries:
+    daily_summary:
+      enabled: true
+      time: "09:00"
+      timezone: "UTC"
+      channels: ["slack"]
+      include_trends: true
+      include_recommendations: true
+
+    weekly_report:
+      enabled: true
+      day: "monday"
+      time: "10:00"
+      timezone: "UTC"
+      channels: ["slack", "email"]
+      include_detailed_metrics: true
+      include_trends: true
+      include_top_issues: true
+
+# Message Customization
+message_formatting:
+  # Rich formatting options
+  use_markdown: true
+  use_emoji: true
+  include_timestamps: true
+
+  # Data inclusion
+  include_metrics: true
+  include_recommendations: true
+  include_trends: true
+  include_history: true
+
+  # Maximum message length to prevent truncation
+  max_message_length: 4000
+
+  # Truncate long lists
+  truncate_lists: true
+  max_list_items: 10
+
+# Environment-specific settings
+environments:
+  development:
+    # Only send critical notifications in development
+    notification_level: "error"
+
+    # Quiet hours disabled for development
+    quiet_hours:
+      enabled: false
+
+    # More frequent throttling to avoid noise
+    throttle_minutes: 30
+
+  staging:
+    # Send warnings and errors in staging
+    notification_level: "warning"
+
+    # Standard quiet hours
+    quiet_hours:
+      enabled: true
+
+    # Standard throttling
+    throttle_minutes: 15
+
+  production:
+    # Send all notifications in production
+    notification_level: "success"
+
+    # Strict quiet hours for production
+    quiet_hours:
+      enabled: true
+      critical_override: false  # Even critical notifications respect quiet hours
+
+    # Immediate critical notifications
+    critical_throttle_minutes: 5
+    warning_throttle_minutes: 30
+
+# Integration Settings
+integrations:
+  github:
+    # Send status updates to GitHub
+    status_checks: true
+    commit_comments: true
+    pull_request_comments: true
+
+    # GitHub status context
+    status_context: "quality-gates/claude-code-arena"
+
+    # Customize status messages
+    status_messages:
+      success: "Quality gates passed ✅"
+      warning: "Quality gate warnings ⚠️"
+      error: "Quality gates failed ❌"
+
+  jira:
+    # Create Jira tickets for critical quality failures
+    auto_create_tickets: false
+    project_key: "QUAL"
+    issue_type: "Bug"
+
+    # Ticket template
+    ticket_template: |
+      Quality gate failure detected in {project}
+
+      Branch: {branch}
+      Commit: {commit_hash}
+
+      Failed Gates: {failed_gates}
+
+      {recommendations}
+
+# Notification History and Analytics
+history:
+  # Store notification history
+  enabled: true
+  retention_days: 30
+
+  # Analytics
+  analytics:
+    enabled: true
+    track_notification_counts: true
+    track_response_times: true
+    track_error_rates: true
